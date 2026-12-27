@@ -29,6 +29,12 @@
         cursor: pointer;
     }
 
+    .filter.active {
+        opacity: 1;
+        color: #fe424d;
+        font-weight: bold;
+    }
+
     .tax-info {
         display: none;
     }
@@ -45,51 +51,35 @@
 </style>
 
 <body>
+    <%
+        const filters = [
+            ["Trending", "fa-solid fa-fire"],
+            ["Rooms", "fa-solid fa-bed"],
+            ["Iconic Cities", "fa-solid fa-mountain-city"],
+            ["Mountain", "fa-solid fa-mountain"],
+            ["Castles", "fa-solid fa-fort-awesome"],
+            ["Amazing Pools", "fa-solid fa-person-swimming"],
+            ["Camping", "fa-solid fa-campground"],
+            ["Farms", "fa-solid fa-cow"],
+            ["Arctic", "fa-regular fa-snowflake"],
+            ["Domes", "fa-solid fa-igloo"],
+            ["Boats", "fa-solid fa-ship"],
+        ];
+        const currentSearch = typeof searchQuery !== "undefined" ? searchQuery : "";
+        const currentCategory = typeof category !== "undefined" ? category : "";
+        const searchPart = currentSearch ? "&q=" + encodeURIComponent(currentSearch) : "";
+    %>
     <div id="filters">
-        <a href="/listings?category=Trending" class="filter">
-            <div><i class="fa-solid fa-fire"></i></div>
-            <p>Trending</p>
+        <a href="/listings<%= currentSearch ? "?q=" + encodeURIComponent(currentSearch) : "" %>" class="filter <%= !currentCategory ? "active" : "" %>" <%= !currentCategory ? 'aria-current="true"' : "" %>>
+            <div><i class="fa-solid fa-border-all"></i></div>
+            <p>All</p>
         </a>
-        <a href="/listings?category=Rooms" class="filter">
-            <div><i class="fa-solid fa-bed"></i></div>
-            <p>Rooms</p>
+        <% for(let [filterCategory, icon] of filters) { %>
+        <a href="/listings?category=<%= encodeURIComponent(filterCategory) %><%= searchPart %>" class="filter <%= currentCategory === filterCategory ? "active" : "" %>" <%= currentCategory === filterCategory ? 'aria-current="true"' : "" %>>
+            <div><i class="<%= icon %>"></i></div>
+            <p><%= filterCategory %></p>
         </a>
-        <a href="/listings?category=Iconic Cities" class="filter">
-            <div><i class="fa-solid fa-mountain-city"></i></div>
-            <p>Iconic Cities</p>
-        </a>
-        <a href="/listings?category=Mountain" class="filter">
-            <div><i class="fa-solid fa-mountain"></i></div>
-            <p>Mountain</p>
-        </a>
-        <a href="/listings?category=Castles" class="filter">
-            <div><i class="fa-solid fa-fort-awesome"></i></div>
-            <p>Castles</p>
-        </a>
-        <a href="/listings?category=Amazing Pools" class="filter">
-            <div><i class="fa-solid fa-person-swimming"></i></div>
-            <p>Amazing Pools</p>
-        </a>
-        <a href="/listings?category=Camping" class="filter">
-            <div><i class="fa-solid fa-campground"></i></div>
-            <p>Camping</p>
-        </a>
-        <a href="/listings?category=Farms" class="filter">
-            <div><i class="fa-solid fa-cow"></i></div>
-            <p>Farms</p>
-        </a>
-        <a href="/listings?category=Arctic" class="filter">
-            <div><i class="fa-regular fa-snowflake"></i></div>
-            <p>Arctic</p>
-        </a>
-        <a href="/listings?category=Domes" class="filter">
-            <div><i class="fa-solid fa-igloo"></i></div>
-            <p>Domes</p>
-        </a>
-        <a href="/listings?category=Boats" class="filter">
-            <div><i class="fa-solid fa-ship"></i></div>
-            <p>Boats</p>
-        </a>
+        <% } %>
     </div>
     <div class="tax-toggle">
         <div class="form-check-reverse form-switch">
@@ -97,6 +87,20 @@
             <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
         </div>
     </div>
+
+    <% if(currentSearch || currentCategory) { %>
+    <div class="mt-4">
+        <p class="mb-1">
+            <b><%= allListings.length %></b> result<%= allListings.length === 1 ? "" : "s" %>
+            <% if(currentSearch) { %>for "<%= currentSearch %>"<% } %>
+            <% if(currentCategory) { %>in <%= currentCategory %><% } %>
+            &nbsp;<a href="/listings">Clear search</a>
+        </p>
+        <% if(allListings.length === 0) { %>
+        <p>No listings found. Try another search word or category, or <a href="/listings">see all listings</a>.</p>
+        <% } %>
+    </div>
+    <% } %>
 
     <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
         <% for(listing of allListings) { %>

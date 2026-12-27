@@ -101,7 +101,11 @@ app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
-   
+    // Keep the navbar search text after searching (plain strings only).
+    res.locals.searchQuery = typeof req.query.q === "string"
+        ? req.query.q.trim().slice(0, 100)
+        : "";
+
     next();
 });
 
@@ -122,6 +126,7 @@ app.use((err, req, res, next) => {
         res.locals.success = [];
         res.locals.error = [];
         res.locals.currUser = req.user;
+        res.locals.searchQuery = "";
         return res.status(403).render("./listings/error.ejs", {message: "Invalid or expired form token. Please go back, refresh the page, and try again."});
     }
     next(err);

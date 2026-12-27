@@ -1,23 +1,17 @@
 const Listing = require("../models/listing.js");
 const {deleteImage} = require("../cloudConfig.js");
+const {buildListingFilter} = require("../utilities/listingSearch.js");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 
 module.exports.index = async (req, res) => {
-    const {category} = req.query;
-    let allListings;
-    if(category) {
-        // Older listings may still use the misspelled "Castels" category.
-        const categories = (category === "Castles" || category === "Castels")
-            ? ["Castles", "Castels"]
-            : [category];
-        allListings = await Listing.find({category: {$in: categories}});
-    }else {
-        allListings = await Listing.find({});
-    }
-    res.render("listings/index.ejs", {allListings, category});
+    // Search text (q) and category filter combine: both must match.
+    // Empty/invalid values are ignored, so no query shows all listings.
+    const {filter, searchQuery, category} = buildListingFilter(req.query);
+    const allListings = await Listing.find(filter);
+    res.render("listings/index.ejs", {allListings, category, searchQuery});
 };
 
 module.exports.renderNewForm = (req, res) => {
