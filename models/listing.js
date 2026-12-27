@@ -58,7 +58,8 @@ const listingSchema = new Schema({
       "Rooms",
       "Iconic Cities",
       "Mountain",
-      "Castels",
+      "Castles",
+      "Castels", // legacy spelling in older listings; forms now save "Castles"
       "Amazing Pools",
       "Camping",
       "Farms",

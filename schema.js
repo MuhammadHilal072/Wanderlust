@@ -16,7 +16,8 @@ module.exports.listingSchema = Joi.object({
             "Rooms",
             "Iconic Cities",
             "Mountain",
-            "Castels",
+            "Castles",
+            "Castels", // legacy spelling, normalized to "Castles" in validateListing
             "Amazing Pools",
             "Camping",
             "Farms",
