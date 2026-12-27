@@ -17,7 +17,17 @@ const initData = require("./data.js");
 const Listing = require("../models/listing.js");
 const User = require("../models/user.js"); // 1. IMPORT YOUR USER MODEL
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+// Use the same database as the app: ATLASDB_URL from .env when it is set,
+// otherwise a local MongoDB database for development.
+const LOCAL_MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const MONGO_URL = process.env.ATLASDB_URL || LOCAL_MONGO_URL;
+
+console.log(
+  process.env.ATLASDB_URL
+    ? "Seeding the database from ATLASDB_URL in .env."
+    : "ATLASDB_URL is not set. Seeding the local database: " + LOCAL_MONGO_URL
+);
+console.log("WARNING: this deletes all existing listings and replaces them with sample listings.");
 
 main()
   .then(() => {
@@ -25,7 +35,8 @@ main()
     initDB();
   })
   .catch((err) => {
-    console.log("DB Connection Error:", err);
+    console.error("DB Connection Error:", err.message);
+    process.exit(1);
   });
 
 async function main() {
