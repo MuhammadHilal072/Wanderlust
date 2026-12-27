@@ -11,19 +11,13 @@
             </div>
             <div class="mb-3">
                 <label for="category" class="form-label">Category</label>
+                <% const categories = ["Trending", "Rooms", "Iconic Cities", "Mountain", "Castles", "Amazing Pools", "Camping", "Farms", "Arctic", "Domes", "Boats"]; %>
+                <% const currentCategory = listing.category === "Castels" ? "Castles" : listing.category; %>
                 <select name="listing[category]" class="form-select" required>
-                    <option value="" disabled selected>Select a category</option>
-                    <option value="Trending">Trending</option>
-                    <option value="Rooms">Rooms</option>
-                    <option value="Iconic Cities">Iconic Cities</option>
-                    <option value="Mountain">Mountain</option>
-                    <option value="Castels">Castels</option>
-                    <option value="Amazing Pools">Amazing Pools</option>
-                    <option value="Camping">Camping</option>
-                    <option value="Farms">Farms</option>
-                    <option value="Arctic">Arctic</option>
-                    <option value="Domes">Domes</option>
-                    <option value="Boats">Boats</option>
+                    <option value="" disabled <%= categories.includes(currentCategory) ? "" : "selected" %>>Select a category</option>
+                    <% for(let category of categories) { %>
+                        <option value="<%= category %>" <%= category === currentCategory ? "selected" : "" %>><%= category %></option>
+                    <% } %>
                 </select>
                 <div class="invalid-feedback">Please select a category.</div>
             </div>

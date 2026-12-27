@@ -4,7 +4,6 @@ const Listing = require("../models/listing.js");
 
 module.exports.createReview = async(req, res)=> {
     let {id} = req.params;
-    console.log(id);
     let listing = await Listing.findById(id);
     if(!listing) {
         req.flash("error", "Requested Listing does not exist!");

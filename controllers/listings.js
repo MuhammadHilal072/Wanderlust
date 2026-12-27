@@ -1,4 +1,5 @@
 const Listing = require("../models/listing.js");
+const {deleteImage} = require("../cloudConfig.js");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
@@ -8,7 +9,11 @@ module.exports.index = async (req, res) => {
     const {category} = req.query;
     let allListings;
     if(category) {
-        allListings = await Listing.find({category});
+        // Older listings may still use the misspelled "Castels" category.
+        const categories = (category === "Castles" || category === "Castels")
+            ? ["Castles", "Castels"]
+            : [category];
+        allListings = await Listing.find({category: {$in: categories}});
     }else {
         allListings = await Listing.find({});
     }
@@ -26,7 +31,6 @@ module.exports.showListing = async (req, res) => {
         req.flash("error", "Requested Listing does not exist!");               // use flash npm package for messages.
         return res.redirect("/listings");
     }
-    // console.log(listing);
     res.render("listings/show.ejs", {listing});
 };
 
@@ -57,8 +61,7 @@ module.exports.createListing = async (req, res, next) => {
 
     newListing.geometry = response.body.features[0].geometry;
 
-    let savedListing = await newListing.save();
-    console.log(savedListing)
+    await newListing.save();
     req.flash("success", "New Listing Created!");                              // use flash npm package for messages.
     res.redirect("/listings");
 };
@@ -92,6 +95,15 @@ module.exports.updateListing = async (req, res) => {
         return res.redirect(`/listings/${id}/edit`);
     }
 
+    // Remember the old image so it can be removed if a new one is uploaded.
+    let oldImageFilename = null;
+    if(typeof req.file !== "undefined") {
+        let existingListing = await Listing.findById(id);
+        oldImageFilename = existingListing && existingListing.image
+            ? existingListing.image.filename
+            : null;
+    }
+
     let listing = await Listing.findByIdAndUpdate(
         id, 
         {...req.body.listing }, 
@@ -108,6 +120,10 @@ module.exports.updateListing = async (req, res) => {
     }
     await listing.save();
 
+    if(oldImageFilename && oldImageFilename !== listing.image.filename) {
+        await deleteImage(oldImageFilename);
+    }
+
     req.flash("success", "Listing Updated!");                                   // use flash npm package for messages.
     res.redirect(`/listings/${id}`);
 };
@@ -115,7 +131,9 @@ module.exports.updateListing = async (req, res) => {
 module.exports.destroyListing = async (req, res) => {
     let {id} = req.params;
     let delListing = await Listing.findByIdAndDelete(id);
-    console.log(delListing);
+    if(delListing && delListing.image) {
+        await deleteImage(delListing.image.filename);
+    }
     req.flash("success", "Listing Deleted!");                                   // use flash npm package for messages.
     res.redirect("/listings");
 };

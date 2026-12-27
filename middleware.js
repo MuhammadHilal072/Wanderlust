@@ -36,6 +36,10 @@ module.exports.isOwner = async(req, res, next) => {
 
 // Validation of Listing Schema(Middleware) on Server side :
 module.exports.validateListing = (req, res, next) => {
+    // Migrate the old misspelled category value on save.
+    if(req.body.listing && req.body.listing.category === "Castels") {
+        req.body.listing.category = "Castles";
+    }
     let {error} = listingSchema.validate(req.body);
     if(error) {
         let errMsg = error.details.map((el) => el.message).join(",");
@@ -47,7 +51,6 @@ module.exports.validateListing = (req, res, next) => {
 
 // Validation of Review Schema(Middleware) on Server side :
 module.exports.validateReview = (req, res, next) => {
-    console.log(req.body);
     let {error} = reviewSchema.validate(req.body);
     if(error) {
         let errMsg = error.details.map((el) => el.message).join(",");
