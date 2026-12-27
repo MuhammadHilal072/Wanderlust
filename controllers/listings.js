@@ -37,6 +37,17 @@ module.exports.createListing = async (req, res, next) => {
     })
     .send();
 
+    // Check if Mapbox found the location
+    if (!response.body.features.length) {
+        req.flash("error", "Location not found!");
+        return res.redirect("/listings/new");
+    }
+
+    if(!req.file) {
+        req.flash("error", "Please upload an image for the listing!");
+        return res.redirect("/listings/new");
+    }
+
     let url = req.file.path;
     let filename = req.file.filename;
 
@@ -94,8 +105,8 @@ module.exports.updateListing = async (req, res) => {
         let url = req.file.path;
         let filename = req.file.filename;
         listing.image = {url, filename};
-        await listing.save();
     }
+    await listing.save();
 
     req.flash("success", "Listing Updated!");                                   // use flash npm package for messages.
     res.redirect(`/listings/${id}`);

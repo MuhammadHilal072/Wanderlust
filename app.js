@@ -45,7 +45,7 @@ const store = MongoStore.create({
     touchAfter: 24 * 3600,
 });
 
-store.on("error", () => {
+store.on("error", (err) => {
     console.log("ERROR in MONGO SESSION STORE", err);
 });
 
@@ -68,6 +68,9 @@ app.use(flash());
 // Use Passport :
 app.use(passport.initialize());
 app.use(passport.session());
+
+// Use Passport Local Strategy for login :
+passport.use(new LocalStrategy(User.authenticate()));
 
 // use static serialize and deserialize of model for passport session support.
 passport.serializeUser(User.serializeUser());

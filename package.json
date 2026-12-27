@@ -4,9 +4,10 @@
   },
   "name": "major-project",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Wanderlust - a full-stack travel listings app with auth, reviews, image uploads and maps",
+  "main": "app.js",
   "scripts": {
+    "start": "node app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
