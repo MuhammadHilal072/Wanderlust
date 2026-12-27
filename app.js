@@ -18,6 +18,13 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const passport = require("passport");
+const { csrfSynchronisedProtection, generateToken } = require("./utilities/csrf.js");
+
+const isProduction = process.env.NODE_ENV === "production";
+if(isProduction) {
+    // Render/Railway run the app behind one proxy; needed for secure cookies.
+    app.set("trust proxy", 1);
+}
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -59,6 +66,9 @@ const sessionOptions = {
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
+        // Secure cookie only in production (https), so local http development still works.
+        secure: isProduction,
+        sameSite: "lax",
     },
 };
 
@@ -76,7 +86,18 @@ passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
+// CSRF protection for state-changing requests. Multipart listing forms are
+// checked in routes/listing.js after Multer parses the form body, because
+// the token is inside that body.
 app.use((req, res, next) => {
+    if(req.is("multipart/form-data")) {
+        return next();
+    }
+    return csrfSynchronisedProtection(req, res, next);
+});
+
+app.use((req, res, next) => {
+    res.locals.csrfToken = generateToken(req);
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
@@ -90,6 +111,20 @@ app.use("/", userRouter);
 
 app.all("/{*splat}", (req, res, next) => {
     next(new ExpressError(404, "Page Not Found!"));
+});
+
+// CSRF error: show a friendly message instead of a server error.
+app.use((err, req, res, next) => {
+    if(err && err.code === "EBADCSRFTOKEN") {
+        // CSRF check runs before the res.locals middleware, so set the
+        // values the layout/navbar/flash views need before rendering.
+        res.locals.csrfToken = generateToken(req);
+        res.locals.success = [];
+        res.locals.error = [];
+        res.locals.currUser = req.user;
+        return res.status(403).render("./listings/error.ejs", {message: "Invalid or expired form token. Please go back, refresh the page, and try again."});
+    }
+    next(err);
 });
 
 // Error Handling MiddleWares :

@@ -1,7 +1,7 @@
 <% layout('/layouts/boilerplate') -%>
 <script>
     const mapToken = "<%= process.env.MAP_TOKEN %>";
-    const listing = <%- JSON.stringify(listing) %>;
+    const listing = <%- JSON.stringify(listing).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") %>;
 </script>
 
 <div class="row">
@@ -24,6 +24,7 @@
     <div class="btns">
         <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
         <form method="post" action="/listings/<%= listing._id %>/?_method=DELETE">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn-dark offset-5">Delete</button>
         </form>
     </div>
@@ -34,6 +35,7 @@
         <hr> 
         <h4>Leave a Review</h4>
         <form method="post" action="/listings/<%= listing.id %>/reviews" novalidate class="needs-validation">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div class="mb-3 mt-3">
                 <label for="rating" class="form-label">Rating</label>
                 <fieldset class="starability-slot">
@@ -71,6 +73,7 @@
                         <p class="card-text"><%= review.comment %></p>
                     </div>
                     <form class="mb-3" method="post" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <button class="btn btn-sm btn-dark">Delete</button>
                     </form>
                 </div>
